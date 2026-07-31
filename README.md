@@ -1,111 +1,149 @@
-# DeepSeek Agent（客户端 Agent Web 应用）
+# DeepSeek Agent (ZhiXue Agent)
 
-基于 CodeBuddy SDK 的 `codebuddy-chat-web` 脚手架改造而来：用户**输入自己的 DeepSeek API Key**，即可与 AI 进行**多轮对话**。同时提供 **Electron 封装**，可打包为桌面应用，并**支持在浏览器中直接开发调试**。
+> An AI learning assistant for campus students, built on the DeepSeek API.
 
-## 功能特性
+**ZhiXue Agent** is a client-side agent web application: you bring your **own DeepSeek API Key**, then engage in **multi-turn conversations** with AI. It ships with an **Electron wrapper** so you can package it as a desktop app, while still being able to develop and debug directly in the browser.
 
-- 🔑 **自带 API Key**：用户在「设置」中填写自己的 DeepSeek API Key，保存在浏览器本地（localStorage），不上传到任何第三方（仅发给 DeepSeek 官方接口）。
-- 💬 **多轮对话**：完整的历史消息随每次请求发送，自动保持上下文连续。
-- ⚡ **流式输出**：基于 SSE 逐字展示 AI 回复；Reasoner 模型还会展示「推理过程」。
-- 🌗 **明暗主题**：自动跟随系统，可手动切换。
-- 🗂️ **多会话管理**：本地保存多个对话，可随时切换、删除。
-- 🖥️ **Electron 桌面端**：一键打包为 Windows / macOS / Linux 桌面应用；开发时仍可用浏览器。
+Available in other languages: [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-## 技术栈
+## Features
 
-- 前端：React 18 + Vite 5 + TypeScript + Tailwind CSS
-- 后端：Express（轻量代理，负责把消息转发给 DeepSeek 的 Chat Completions 接口并流式返回）
-- 桌面：Electron + electron-builder
+- 🔑 **Bring your own API Key**: Fill in your DeepSeek API Key in *Settings*. It is stored locally in the browser (localStorage) and is only sent to the official DeepSeek API — never uploaded to any third party.
+- 💬 **Multi-turn conversations**: Full message history is sent with every request, keeping context automatically.
+- ⚡ **Streaming output**: AI replies are streamed token-by-token via SSE; the Pro model also displays its **reasoning process**.
+- 🎓 **Role-based learning**: Choose between *Middle School Student* (academic subjects) and *Vocational School Student* (technical skills); each role has its own system prompt.
+- 📚 **Subject quick commands & prompt templates**: One-click preset prompts for math, Chinese, English, sciences, history, programming, networking, electronics, mechanical drawing, office apps, and more.
+- 🌗 **Light / dark themes**: Follows the system automatically, and can be toggled manually.
+- 🗂️ **Multi-session management**: Store multiple conversations locally; switch, rename, or delete them anytime. Export a session as **Markdown**.
+- 📊 **Statistics panel**: Track study statistics such as session counts and message counts.
+- 🖥️ **Electron desktop**: Package once for Windows / macOS / Linux; the browser can still be used during development.
 
-> 后端采用**无状态代理**设计：每次请求由前端携带完整历史与 API Key，后端只做转发，不做会话存储。这样在浏览器与 Electron 中行为完全一致。
+## Tech Stack
 
-## 快速开始（浏览器开发）
+- **Frontend**: React 18 + Vite 5 + TypeScript + Tailwind CSS + Ant Design 6
+- **Backend**: Express (lightweight stateless proxy that forwards messages to the DeepSeek Chat Completions API and streams the response back)
+- **Desktop**: Electron + electron-builder
+
+> The backend is a **stateless proxy**: every request carries the full history and API Key from the frontend; the backend only forwards and never stores sessions. This keeps behavior identical in both the browser and Electron.
+
+## Quick Start (Browser Development)
 
 ```bash
-# 1. 安装依赖
+# 1. Install dependencies
 npm install
 
-# 2. 启动开发服务器（同时拉起 Express 后端 + Vite 前端）
+# 2. Start the dev servers (Express backend + Vite frontend together)
 npm run dev
 ```
 
-打开浏览器访问 **http://localhost:5173**，进入「设置」填写你的 DeepSeek API Key（获取地址：<https://platform.deepseek.com/api_keys>），即可开始对话。
+Open **http://localhost:5173** in your browser, go to *Settings* and fill in your DeepSeek API Key (get one at <https://platform.deepseek.com/api_keys>), then start chatting.
 
-- 前端（Vite）：http://localhost:5173
-- 后端 API（Express）：http://localhost:3001 ，接口前缀 `/api`
+- Frontend (Vite): http://localhost:5173
+- Backend API (Express): http://localhost:3001, API prefix `/api`
 
-## 仅启动后端 / 仅前端
+## Running Backend / Frontend Separately
 
 ```bash
-npm run dev:server   # 仅 Express（端口 3001）
-npm run dev:client   # 仅 Vite（端口 5173，需要后端已运行）
+npm run dev:server   # Express only (port 3001)
+npm run dev:client   # Vite only (port 5173, requires the backend to be running)
 ```
 
-## 构建为静态站点
+## Building a Static Site
 
 ```bash
-npm run build        # 产物输出到 dist/
-npm run preview      # 预览构建产物
+npm run build        # Output goes to dist/
+npm run preview      # Preview the build output
 ```
 
-生产模式下 Express 会直接托管 `dist/` 并提供 `/api` 接口：
+In production mode, Express serves `dist/` directly and also exposes the `/api` endpoints:
 
 ```bash
-npm run build && npm run start   # 访问 http://localhost:3001
+npm run build && npm run start   # Visit http://localhost:3001
 ```
 
-## Electron 桌面端
+## Electron Desktop App
 
 ```bash
-# 开发模式：自动启动 dev 服务器并用 Electron 窗口加载（需先 npm install 安装 electron）
+# Dev mode: auto-start dev servers and open an Electron window (run npm install first)
 npm run electron:dev
 
-# 或者手动：先 npm run dev，再另开终端 npm run electron
+# Or manually: run npm run dev first, then in another terminal run npm run electron
 
-# 打包为可分发包（输出到 release/）
+# Package a distributable build (output to release/)
 npm run dist
 ```
 
-打包配置见 `package.json` 中的 `build` 字段（`asar: false`，已包含 `dist/`、`server/`、`electron/`、`node_modules/`）。
+Packaging configuration lives in the `build` field of `package.json` (`asar: false`, including `dist/`, `server/`, `electron/`, `node_modules/`).
 
-## 主要目录结构
+## Project Structure
 
 ```
 deepseek-agent-web/
-├── server/                 # Express 后端（DeepSeek 代理，SSE 流式）
-│   ├── app.mjs             # 创建 Express 应用（API + 托管前端）
-│   └── index.mjs           # 独立启动入口（npm run dev:server / start）
-├── src/                    # React 前端
+├── server/                 # Express backend (DeepSeek proxy, SSE streaming)
+│   ├── app.mjs             # Creates the Express app (API + static hosting)
+│   └── index.mjs           # Standalone entry point (npm run dev:server / start)
+├── src/                    # React frontend
 │   ├── App.tsx
-│   ├── components/         # Sidebar / Header / ChatMessages / ChatInput / SettingsPage
-│   ├── hooks/              # useChat / useSessions / useSettings / useTheme / useModels
+│   ├── components/         # Sidebar / Header / ChatMessages / ChatInput / SettingsPage / RightPanel ...
+│   ├── hooks/              # useChat / useSessions / useSettings / useTheme / useModels / useStats ...
 │   ├── pages/ChatPage.tsx
+│   ├── config.ts           # App config, roles, subjects, prompt templates, daily quotes
 │   └── types.ts
-├── electron/               # Electron 主进程与预加载脚本
+├── electron/               # Electron main process and preload script
 │   ├── main.cjs
 │   └── preload.cjs
-├── vite.config.ts          # 端口与 /api 代理配置
+├── vite.config.ts          # Port and /api proxy configuration
 └── tailwind.config.js
 ```
 
-## 接口说明
+## API Reference
 
-`POST /api/chat`
+### `GET /api/health`
 
-请求体：
+Health check.
+
+```json
+{ "status": "ok", "provider": "deepseek", "timestamp": "..." }
+```
+
+### `GET /api/models`
+
+Returns the list of available models:
+
+```json
+{
+  "models": [
+    { "id": "deepseek-v4-flash", "name": "DeepSeek V4 Flash", "description": "..." },
+    { "id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro", "description": "..." }
+  ],
+  "defaultModel": "deepseek-v4-flash"
+}
+```
+
+### `POST /api/chat`
+
+Request body:
 
 ```json
 {
   "apiKey": "sk-...",
-  "model": "deepseek-chat",
-  "systemPrompt": "可选的系统提示词",
-  "messages": [{ "role": "user", "content": "你好" }]
+  "model": "deepseek-v4-flash",
+  "systemPrompt": "optional system prompt",
+  "messages": [{ "role": "user", "content": "Hello" }],
+  "temperature": 0.7,
+  "maxTokens": 2048
 }
 ```
 
-响应为 SSE 流，事件类型：
+The response is an SSE stream with the following event types:
 
-- `data: {"type":"text","content":"..."}` —— 增量文本
-- `data: {"type":"reasoning","content":"..."}` —— Reasoner 推理过程（可选）
-- `data: {"type":"error","message":"..."}` —— 错误
-- `data: {"type":"done"}` —— 结束
+- `data: {"type":"text","content":"..."}` — incremental text
+- `data: {"type":"reasoning","content":"..."}` — reasoning process (DeepSeek V4 Pro, optional)
+- `data: {"type":"error","message":"..."}` — error
+- `data: {"type":"done"}` — stream finished
+
+> The backend always forwards the DeepSeek request with `thinking: { type: 'enabled' }` and `reasoning_effort: 'high'` enabled.
+
+## License
+
+This project is built on top of the `codebuddy-chat-web` scaffold from the CodeBuddy SDK.
